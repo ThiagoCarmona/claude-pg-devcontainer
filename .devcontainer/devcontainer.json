@@ -1,0 +1,51 @@
+{
+  "name": "claude-pg-devcontainer",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": ".."
+  },
+
+  // Runtimes via Features (limpo, sem o malabarismo de layers do sbx).
+  // node = necessário pro MCP postgres (npx) e instalar/rodar o Claude Code.
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  // AUTH: monta SÓ o arquivo de credenciais do host -> token standalone real
+  // dentro do container. Sem MITM (Docker puro), o /worker do Remote Control
+  // recebe o token intacto -> RC deve funcionar. Refresh rotaciona o arquivo
+  // compartilhado (consistente com o host, sem divergência).
+  "mounts": [
+    "source=${localEnv:USERPROFILE}/.claude/.credentials.json,target=/home/vscode/.claude/.credentials.json,type=bind",
+    // dados do Postgres embutido persistem entre rebuilds (ext4 na VM do Docker)
+    "source=${localWorkspaceFolderBasename}-pgdata,target=/var/lib/postgresql,type=volume",
+    // estado do Claude (sessions, OAuth de MCP, debug) persiste entre rebuilds
+    "source=${localWorkspaceFolderBasename}-claude,target=/home/vscode/.claude,type=volume"
+  ],
+
+  "containerEnv": {
+    "PGHOST": "localhost",
+    "PGPORT": "5432",
+    "PGUSER": "postgres",
+    "PGDATABASE": "postgres"
+  },
+
+  "remoteUser": "vscode",
+
+  // garante que o dir de credenciais é gravável pelo vscode (o mount adiciona
+  // .credentials.json dentro dele; claude grava settings/projects/debug aqui)
+  "onCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude 2>/dev/null || true",
+
+  // instala o Claude Code + registra os MCPs (postgres/github/notion) — script embutido na imagem
+  "postCreateCommand": "bash /usr/local/bin/post-create",
+
+  // init-if-empty do cluster (cobre volume novo) e depois sobe o Postgres
+  "postStartCommand": "sudo /usr/local/bin/devcontainer-pg-init && sudo /usr/local/bin/start-postgres || true",
+
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code"]
+    }
+  }
+}

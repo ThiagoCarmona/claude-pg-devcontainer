@@ -1,0 +1,4 @@
+# Scripts shell precisam de LF mesmo em checkout no Windows (senão o shebang/parse
+# quebra dentro do container). O Dockerfile também faz `sed -i 's/\r$//'` como rede de segurança.
+* text=auto
+*.sh text eol=lf

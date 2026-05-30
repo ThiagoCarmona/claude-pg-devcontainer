@@ -1,0 +1,40 @@
+// EXEMPLO de devcontainer.json para OUTROS projetos consumirem a imagem publicada
+// (modelo sbx: 1 imagem -> N projetos). Copie como .devcontainer/devcontainer.json
+// no repo alvo. Não builda o Dockerfile local — só faz docker pull + aplica as features.
+{
+  "name": "claude-pg-devcontainer",
+
+  "image": "ghcr.io/thiagocarmona/claude-pg-devcontainer:latest",
+
+  // Runtimes via Features sobre a imagem (node = MCP postgres + instalar Claude Code).
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  // AUTH: monta o .credentials.json do host -> token standalone real (RC funciona).
+  // Persistência de DB + estado do Claude via volumes nomeados.
+  "mounts": [
+    "source=${localEnv:USERPROFILE}/.claude/.credentials.json,target=/home/vscode/.claude/.credentials.json,type=bind",
+    "source=${localWorkspaceFolderBasename}-pgdata,target=/var/lib/postgresql,type=volume",
+    "source=${localWorkspaceFolderBasename}-claude,target=/home/vscode/.claude,type=volume"
+  ],
+
+  "containerEnv": {
+    "PGHOST": "localhost",
+    "PGPORT": "5432",
+    "PGUSER": "postgres",
+    "PGDATABASE": "postgres"
+  },
+
+  "remoteUser": "vscode",
+
+  // scripts embutidos na imagem — nenhum arquivo necessário no repo consumidor
+  "onCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude 2>/dev/null || true",
+  "postCreateCommand": "bash /usr/local/bin/post-create",
+  "postStartCommand": "sudo /usr/local/bin/devcontainer-pg-init && sudo /usr/local/bin/start-postgres || true",
+
+  "customizations": {
+    "vscode": { "extensions": ["anthropic.claude-code"] }
+  }
+}
