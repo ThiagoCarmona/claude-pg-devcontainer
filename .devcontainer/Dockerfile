@@ -16,6 +16,7 @@ RUN set -eux; \
         postgresql-contrib \
         python3 \
         python3-pip \
+        python3-venv \
         ripgrep \
         fd-find \
         jq \

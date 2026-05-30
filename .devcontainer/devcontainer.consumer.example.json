@@ -9,8 +9,15 @@
   // Runtimes via Features sobre a imagem (node = MCP postgres + instalar Claude Code).
   "features": {
     "ghcr.io/devcontainers/features/node:1": {},
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // permite `docker` / `docker compose` dentro do container. Remova se o projeto
+    // não usa Docker (evita o container privilegiado). Alternativa leve (sem privileged,
+    // mas compartilha o daemon do host): docker-outside-of-docker:1
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
+
+  // docker-in-docker exige container privilegiado
+  "runArgs": ["--privileged"],
 
   // AUTH: monta o .credentials.json do host -> token standalone real (RC funciona).
   // Persistência de DB + estado do Claude via volumes nomeados.

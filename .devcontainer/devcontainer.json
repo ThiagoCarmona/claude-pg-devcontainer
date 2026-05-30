@@ -9,8 +9,14 @@
   // node = necessário pro MCP postgres (npx) e instalar/rodar o Claude Code.
   "features": {
     "ghcr.io/devcontainers/features/node:1": {},
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // docker-in-docker: o agente roda `docker` / `docker compose up` (daemon
+    // isolado dentro do container; bind mounts e localhost funcionam).
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
+
+  // docker-in-docker exige container privilegiado
+  "runArgs": ["--privileged"],
 
   // AUTH: monta SÓ o arquivo de credenciais do host -> token standalone real
   // dentro do container. Sem MITM (Docker puro), o /worker do Remote Control
